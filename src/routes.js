@@ -10,7 +10,19 @@ const router = express.Router();
 // ============================================================
 // Helper: Add cache headers to response
 // ============================================================
-function sendCachedResponse(res, result) {
+function sendCachedResponse(req, res, result) {
+  // Override CDN Domain to point to local proxy
+  if (result.data && result.data.data && typeof result.data.data === 'object') {
+    if (result.data.data.APP_DOMAIN_CDN_IMAGE) {
+      const localDomain = process.env.LOCAL_DOMAIN_IMAGE || `${req.protocol}://${req.get('host')}`;
+      result.data.data.APP_DOMAIN_CDN_IMAGE = localDomain;
+      // Some templates use pathImage
+      if (result.data.data.pathImage) {
+        result.data.data.pathImage = localDomain;
+      }
+    }
+  }
+
   res.set('X-Cache-Source', result.source);
   if (result.cachedAt) {
     res.set('X-Cache-At', new Date(result.cachedAt).toISOString());
@@ -34,7 +46,7 @@ function sendCachedResponse(res, result) {
 router.get('/home', async (req, res, next) => {
   try {
     const result = await getWithCache('/home', req.query);
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -45,7 +57,7 @@ router.get('/home', async (req, res, next) => {
 router.get('/danh-sach/:slug', async (req, res, next) => {
   try {
     const result = await getWithCache(`/danh-sach/${req.params.slug}`, req.query);
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -56,7 +68,7 @@ router.get('/danh-sach/:slug', async (req, res, next) => {
 router.get('/tim-kiem', async (req, res, next) => {
   try {
     const result = await getWithCache('/tim-kiem', req.query);
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -66,7 +78,7 @@ router.get('/tim-kiem', async (req, res, next) => {
 router.get('/the-loai', async (req, res, next) => {
   try {
     const result = await getWithCache('/the-loai');
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -76,7 +88,7 @@ router.get('/the-loai', async (req, res, next) => {
 router.get('/the-loai/:slug', async (req, res, next) => {
   try {
     const result = await getWithCache(`/the-loai/${req.params.slug}`, req.query);
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -86,7 +98,7 @@ router.get('/the-loai/:slug', async (req, res, next) => {
 router.get('/quoc-gia', async (req, res, next) => {
   try {
     const result = await getWithCache('/quoc-gia');
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -96,7 +108,7 @@ router.get('/quoc-gia', async (req, res, next) => {
 router.get('/quoc-gia/:slug', async (req, res, next) => {
   try {
     const result = await getWithCache(`/quoc-gia/${req.params.slug}`, req.query);
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -106,7 +118,7 @@ router.get('/quoc-gia/:slug', async (req, res, next) => {
 router.get('/nam/:year', async (req, res, next) => {
   try {
     const result = await getWithCache(`/nam/${req.params.year}`, req.query);
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -116,7 +128,7 @@ router.get('/nam/:year', async (req, res, next) => {
 router.get('/nam-phat-hanh', async (req, res, next) => {
   try {
     const result = await getWithCache('/nam-phat-hanh');
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -126,7 +138,7 @@ router.get('/nam-phat-hanh', async (req, res, next) => {
 router.get('/phim/:slug', async (req, res, next) => {
   try {
     const result = await getWithCache(`/phim/${req.params.slug}`);
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -136,7 +148,7 @@ router.get('/phim/:slug', async (req, res, next) => {
 router.get('/phim/:slug/images', async (req, res, next) => {
   try {
     const result = await getWithCache(`/phim/${req.params.slug}/images`);
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -146,7 +158,7 @@ router.get('/phim/:slug/images', async (req, res, next) => {
 router.get('/phim/:slug/peoples', async (req, res, next) => {
   try {
     const result = await getWithCache(`/phim/${req.params.slug}/peoples`);
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 
@@ -156,7 +168,7 @@ router.get('/phim/:slug/peoples', async (req, res, next) => {
 router.get('/phim/:slug/keywords', async (req, res, next) => {
   try {
     const result = await getWithCache(`/phim/${req.params.slug}/keywords`);
-    sendCachedResponse(res, result);
+    sendCachedResponse(req, res, result);
   } catch (err) { next(err); }
 });
 

@@ -11,6 +11,9 @@ const cors = require('cors');
 const compression = require('compression');
 const routes = require('./routes');
 const { cleanExpiredCache } = require('./cacheService');
+const fs = require('fs');
+const path = require('path');
+const axios = require('axios');
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '3456');
@@ -19,6 +22,47 @@ const PORT = parseInt(process.env.PORT || '3456');
 app.use(cors());
 app.use(compression());
 app.use(express.json());
+
+// Image Proxy & Static Serve
+const uploadsPath = path.join(__dirname, '../public/uploads');
+
+// Serve static files first
+app.use('/uploads', express.static(uploadsPath));
+
+// Fallback proxy for not-yet-downloaded images
+app.use('/uploads', async (req, res) => {
+  const imagePath = req.path; // e.g., /movies/image.jpg
+  const localFile = path.join(uploadsPath, imagePath);
+  const cdnUrl = `${process.env.OPHIM_CDN_IMAGE || 'https://img.ophim.live'}/uploads${imagePath}`;
+
+  try {
+    const dir = path.dirname(localFile);
+    await fs.promises.mkdir(dir, { recursive: true });
+
+    const response = await axios({
+      method: 'GET',
+      url: cdnUrl,
+      responseType: 'stream',
+      timeout: 10000
+    });
+
+    if (response.headers['content-type'] && !response.headers['content-type'].startsWith('image/')) {
+        return res.status(404).send('Not an image');
+    }
+
+    const writer = fs.createWriteStream(localFile);
+    response.data.pipe(writer);
+    
+    // Serve stream to the user directly
+    response.data.pipe(res);
+  } catch (error) {
+    if (error.response && error.response.status === 404) {
+      return res.status(404).send('Image not found');
+    }
+    console.error(`❌ Failed to downoad image: ${cdnUrl}`, error.message);
+    res.status(500).send('Error loading image');
+  }
+});
 
 // Request logging
 app.use((req, res, next) => {
