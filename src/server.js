@@ -19,7 +19,7 @@ const app = express();
 const PORT = parseInt(process.env.PORT || '3456');
 
 // Middleware
-app.use(cors());
+// app.use(cors()); // Nginx adds CORS already
 app.use(compression());
 app.use(express.json());
 

@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 
 class ApiService {
-  // Thay đổi IP này thành Domain Linux VPS của bạn (VD: http://72.60.41.168:3456/v1/api)
+  // Thay đổi IP này thành Domain Linux VPS của bạn
   // Lưu ý: Nếu chạy máy ảo Android giả lập quét vào proxy localhost của máy vi tính, dùng 10.0.2.2 
-  static const String baseUrl = 'http://72.60.41.168:3456/v1/api';
+  static const String baseUrl = 'https://tanphat68.site/ophim/v1/api';
   
   final Dio _dio = Dio(BaseOptions(
     baseUrl: baseUrl, 
